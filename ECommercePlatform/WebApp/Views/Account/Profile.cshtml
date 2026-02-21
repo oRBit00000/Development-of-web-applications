@@ -1,0 +1,56 @@
+<!-- Account Profile View: Displays and allows updating of the user's profile information using AJAX. -->
+@model WebApp.ViewModels.UserProfileViewModel
+
+@{
+    ViewData["Title"] = "Profile"; // Set the page title
+}
+
+<h2 class="text-white">User Profile</h2>
+
+<!-- Profile form -->
+<form id="profileForm">
+    <!-- Hidden field to hold the username -->
+    <input type="hidden" id="Username" value="@Model.Username" />
+
+    <!-- Email input field -->
+    <div>
+        <label class="text-white">Email</label>
+        <input type="email" id="Email" value="@Model.Email" class="form-control w-auto d-inline-block" />
+    </div>
+
+    <!-- Submit button -->
+    <button type="submit" class="btn btn-primary mt-2">Update Profile</button>
+</form>
+
+<!-- Area to display success or error messages -->
+<div id="message" style="margin-top: 10px;"></div>
+
+@section Scripts {
+    <script>
+        // When the form is submitted
+        document.getElementById("profileForm").addEventListener("submit", async function (e) {
+            e.preventDefault(); // Prevent the page from reloading
+
+            // Create an object with the form values
+            const model = {
+                Username: document.getElementById("Username").value,
+                Email: document.getElementById("Email").value
+            };
+
+            // Send the form data to the server using AJAX
+            const response = await fetch("/Account/UpdateProfile", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json" // Tell the server it's JSON
+                },
+                body: JSON.stringify(model) // Send the data
+            });
+
+            // Get the result and show message
+            const result = await response.json();
+            const msg = document.getElementById("message");
+            msg.textContent = result.message; // Show the message text
+            msg.style.color = result.success ? "green" : "red"; // Green if success, red if error
+        });
+    </script>
+}

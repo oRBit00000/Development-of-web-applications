@@ -1,0 +1,153 @@
+@model WebApp.ViewModels.ProductEditViewModel
+
+@{
+    ViewData["Title"] = "Edit Product"; // Set the page title
+}
+
+<!-- Product Edit View: Form to update an existing product's details -->
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card bg-dark text-white">
+                <div class="card-header">
+                    <h2 class="mb-0">Edit Product</h2>
+                </div>
+                <div class="card-body">
+
+                    <!-- Product edit form starts here -->
+                    <form asp-action="Edit" method="post" id="editProductForm">
+                        <!-- Shows model validation messages -->
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <!-- Hidden input for the product ID -->
+                        <input type="hidden" asp-for="Id" />
+
+                        <!-- Product Name -->
+                        <div class="mb-3">
+                            <label asp-for="Name" class="form-label">Name:</label>
+                            <input asp-for="Name" class="form-control bg-dark text-white" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <!-- Product Description -->
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label">Description:</label>
+                            <textarea asp-for="Description" class="form-control bg-dark text-white" rows="3"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <!-- Product Price -->
+                        <div class="mb-3">
+                            <label asp-for="Price" class="form-label">Price:</label>
+                            <input asp-for="Price" class="form-control bg-dark text-white" type="number" step="0.01" min="0.01" />
+                            <span asp-validation-for="Price" class="text-danger"></span>
+                        </div>
+
+                        <!-- Product Image URL -->
+                        <div class="mb-3">
+                            <label asp-for="ImageUrl" class="form-label">Image URL:</label>
+                            <input asp-for="ImageUrl" class="form-control bg-dark text-white" />
+                            <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                        </div>
+
+                        <!-- Country Dropdown -->
+                        <div class="mb-3">
+                            <label asp-for="CountryId" class="form-label">Country:</label>
+                            <select asp-for="CountryId" class="form-select bg-dark text-white">
+                                <option value="">-- Select Country --</option>
+                                @foreach (var country in ViewBag.Countries)
+                                {
+                                    <option value="@country.Id">@country.Name</option>
+                                }
+                            </select>
+                            <span asp-validation-for="CountryId" class="text-danger"></span>
+                        </div>
+
+                        <!-- Tag Selection -->
+                        <div class="mb-3">
+                            <label class="form-label">Tags:</label>
+                            <select asp-for="SelectedTagIds" asp-items="@(new MultiSelectList(Model.Tags, "Id", "Name", Model.SelectedTagIds))" class="form-select bg-dark text-white" multiple></select>
+                        </div>
+
+                        <!-- Save and Back buttons -->
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="fas fa-save"></i> Save
+                            </button>
+                            <a href="/Product" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to List
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts for validation and AJAX submission -->
+@section Scripts {
+    <!-- Load validation libraries -->
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            var form = $('#editProductForm'); // Get the form
+
+            // When the form is submitted
+            form.on('submit', function(e) {
+                e.preventDefault(); // Stop the normal form post
+
+                // Check if the form is valid
+                if (!$(this).valid()) {
+                    return false;
+                }
+
+                var formData = $(this).serialize(); // Convert form data to string
+
+                // Send form data using AJAX
+                $.ajax({
+                    url: $(this).attr('action'), // Use form action URL
+                    type: 'POST',
+                    data: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest' // Tell server it's AJAX
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            // If success, go back to the product list
+                            window.location.href = '/Product';
+                        } else {
+                            // If errors, display them
+                            var errorHtml = '<div class="alert alert-danger">';
+                            if (response.errors && response.errors.length > 0) {
+                                response.errors.forEach(function(error) {
+                                    errorHtml += '<p>' + error + '</p>';
+                                });
+                            } else {
+                                errorHtml += '<p>An error occurred while updating the product.</p>';
+                            }
+                            errorHtml += '</div>';
+                            $('.alert').remove();
+                            form.prepend(errorHtml);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        // Handle general error
+                        var errorHtml = '<div class="alert alert-danger">';
+                        errorHtml += '<p>An error occurred while updating the product. Please try again.</p>';
+                        errorHtml += '</div>';
+                        $('.alert').remove();
+                        form.prepend(errorHtml);
+                    }
+                });
+            });
+
+            // Initialize validation on the form
+            $.validator.unobtrusive.parse(form);
+        });
+    </script>
+}
+

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+</head>
+<body>
+    <h2>Login</h2>
+
+    <!-- Login form -->
+    <form id="loginForm">
+        <!-- Username input field -->
+        <label>Username: <input type="text" id="username" required></label><br><br>
+
+        <!-- Password input field -->
+        <label>Password: <input type="password" id="password" required></label><br><br>
+
+        <!-- Submit button -->
+        <button type="submit">Login</button>
+    </form>
+
+    <script>
+        // Add event listener to handle form submission
+        document.getElementById('loginForm').addEventListener('submit', async function (e) {
+            e.preventDefault(); // Prevent default form submit behavior (page reload)
+
+            // Get input values
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                // Send POST request to the login API endpoint
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password }) // Send credentials as JSON
+                });
+
+                const result = await response.json(); // Parse JSON response
+
+                if (response.ok) {
+                    // Save the JWT token to localStorage
+                    localStorage.setItem('token', result.token);
+
+                    // Redirect to logs page if login is successful
+                    window.location.href = 'logs.html';
+                } else {
+                    // Handle login failure and show error message
+                    let msg = result.message || result.error || result || 'Login failed.';
+                    if (typeof msg === 'object') msg = JSON.stringify(msg);
+                    alert(msg);
+                }
+            } catch (error) {
+                // Handle network or unexpected errors
+                alert('Error during login: ' + error.message);
+            }
+        });
+    </script>
+</body>
+</html>
+

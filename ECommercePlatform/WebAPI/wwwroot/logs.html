@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Logs</title>
+</head>
+<body>
+    <!-- Page title -->
+    <h2>View Logs</h2>
+
+    <!-- Dropdown to select how many logs to show -->
+    <label>
+        Show last:
+        <select id="logCount">
+            <option value="10">10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+        </select>
+    </label>
+
+    <!-- Button to load logs -->
+    <button onclick="loadLogs()">Load Logs</button>
+
+    <!-- Button to logout -->
+    <button onclick="logout()">Logout</button>
+
+    <!-- Where logs will be shown -->
+    <ul id="logList"></ul>
+
+    <script>
+        // Log out the user
+        function logout() {
+            localStorage.removeItem('token'); // Remove saved token
+            window.location.href = 'login.html'; // Go to login page
+        }
+
+        // Load logs from the server
+        async function loadLogs() {
+            const token = localStorage.getItem('token'); // Get saved token
+            const count = document.getElementById('logCount').value; // Get selected number
+
+            // Ask the server for logs
+            const response = await fetch('/api/logs/get/' + count, {
+                headers: {
+                    'Authorization': 'Bearer ' + token // Send token
+                }
+            });
+
+            const logList = document.getElementById('logList'); // Find the list
+            logList.innerHTML = ''; // Clear old logs
+
+            if (response.ok) {
+                const logs = await response.json(); // Read logs from response
+                logs.forEach(log => {
+                    const li = document.createElement('li'); // Make list item
+                    li.textContent = `[${log.timestamp}] ${log.level}: ${log.message}`; // Set text
+                    logList.appendChild(li); // Add to list
+                });
+            } else {
+                logList.innerHTML = '<li>Unauthorized or error occurred.</li>'; // Show error
+            }
+        }
+    </script>
+</body>
+</html>
+
